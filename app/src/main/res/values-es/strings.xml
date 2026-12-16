@@ -107,4 +107,46 @@
     <!-- Seed quote -->
     <string name="seed_quote">La disciplina convierte la intención en una vida visible.</string>
     <string name="seed_quote_author">Zenith Planner</string>
+
+    <!-- Added: statistics, tasks, theme, search -->
+    <string name="more">Más</string>
+    <string name="stats">Estadísticas</string>
+    <string name="last_7_days">Últimos 7 días</string>
+    <string name="task_rate">Tareas completadas</string>
+    <string name="habit_rate">Hábitos completados</string>
+    <string name="best_streak">Mejor racha</string>
+    <string name="tasks_completed_total">Tareas completadas</string>
+    <string name="previous_day">Día anterior</string>
+    <string name="next_day">Día siguiente</string>
+    <string name="extra_tasks">Más tareas</string>
+    <string name="add_task">Añadir tarea</string>
+    <string name="priority">Prioridad</string>
+    <string name="priority_normal">Normal</string>
+    <string name="priority_medium">Media</string>
+    <string name="priority_high">Alta</string>
+    <string name="carry_over">Mover pendientes a mañana</string>
+    <string name="carried_over">%d tarea(s) movida(s) a mañana</string>
+    <string name="delete">Eliminar</string>
+    <string name="edit">Editar</string>
+    <string name="pin">Fijar</string>
+    <string name="unpin">Desfijar</string>
+    <string name="search">Buscar</string>
+    <string name="no_results">Sin resultados</string>
+    <string name="previous_month">Mes anterior</string>
+    <string name="next_month">Mes siguiente</string>
+    <string name="this_month">Este mes</string>
+    <string name="by_category">Por categoría</string>
+    <string name="export_csv">Exportar CSV</string>
+    <string name="appearance">Apariencia</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="no_data_yet">Aún no hay datos suficientes</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete_habit_title">¿Eliminar hábito?</string>
+    <string name="delete_habit_message">Este hábito y su historial se eliminarán.</string>
+    <string name="quick_add">Añadir rápido</string>
+    <string name="all_months">Todos los meses</string>
+    <string name="completed_tasks_label">Completadas</string>
+
 </resources>

@@ -29,6 +29,8 @@ class PlannerRepository(
     fun observeNotes(): Flow<List<NoteEntity>> = noteDao.observeNotes()
     fun observeFinanceEntries(): Flow<List<FinanceEntryEntity>> = financeDao.observeEntries()
     fun observeActiveDates(): Flow<Set<String>> = taskDao.observeActiveDates().map { it.toSet() }
+    fun observeAllTasks(): Flow<List<TaskEntity>> = taskDao.observeAllTasks()
+    fun observeAllHabitLogs(): Flow<List<HabitLogEntity>> = habitDao.observeAllLogs()
 
     fun observeStreaks(): Flow<Map<Long, Int>> =
         habitDao.observeHabits().map { habits ->
@@ -128,8 +130,52 @@ class PlannerRepository(
 
     suspend fun deleteHabit(id: Long) {
         habitDao.deleteHabit(id)
-        habitDao.clearLogs()
+        // Only remove the deleted habit's own history (previously wiped every habit's logs).
+        habitDao.deleteLogsForHabit(id)
     }
+
+    suspend fun addTask(date: String, title: String, priority: Int) {
+        ensureDayScaffold(date)
+        val existing = taskDao.getTasksForDate(date)
+        taskDao.insert(
+            TaskEntity(
+                date = date,
+                title = title.trim(),
+                priority = priority,
+                sortOrder = (existing.maxOfOrNull { it.sortOrder } ?: -1) + 1
+            )
+        )
+        PlannerWidgetUpdater.updateAll(appContext)
+    }
+
+    suspend fun updateTaskPriority(id: Long, priority: Int) = taskDao.updatePriority(id, priority.coerceIn(0, 2))
+
+    suspend fun deleteTask(id: Long) {
+        taskDao.delete(id)
+        PlannerWidgetUpdater.updateAll(appContext)
+    }
+
+    /** Moves unfinished, non-empty tasks of [from] to [to] (copies them and leaves the originals). */
+    suspend fun carryOverTasks(from: String, to: String): Int {
+        ensureDayScaffold(to)
+        val open = taskDao.getTasksForDate(from).filter { it.title.isNotBlank() && !it.isDone }
+        if (open.isEmpty()) return 0
+        val target = taskDao.getTasksForDate(to).toMutableList()
+        var next = (target.maxOfOrNull { it.sortOrder } ?: -1) + 1
+        open.forEach { task ->
+            val blank = target.firstOrNull { it.title.isBlank() }
+            if (blank != null) {
+                taskDao.insert(blank.copy(title = task.title, priority = task.priority))
+                target.remove(blank)
+            } else {
+                taskDao.insert(TaskEntity(date = to, title = task.title, priority = task.priority, sortOrder = next++))
+            }
+        }
+        PlannerWidgetUpdater.updateAll(appContext)
+        return open.size
+    }
+
+    suspend fun setNotePinned(id: Long, pinned: Boolean) = noteDao.setPinned(id, pinned)
 
     suspend fun addGoal(title: String, category: String, horizon: String) =
         goalDao.insert(GoalEntity(title = title.trim(), category = category.trim(), horizon = horizon, progress = 0f))

@@ -20,6 +20,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -49,6 +51,7 @@ import com.selcuk.zenithplanner.data.HabitEntity
 import com.selcuk.zenithplanner.ui.theme.PlannerBlack
 import com.selcuk.zenithplanner.ui.theme.PlannerGold
 import com.selcuk.zenithplanner.ui.theme.PlannerInk
+import com.selcuk.zenithplanner.ui.theme.plannerInk
 import com.selcuk.zenithplanner.ui.theme.PlannerMuted
 import com.selcuk.zenithplanner.ui.theme.PlannerPaper
 import kotlin.math.roundToInt
@@ -66,6 +69,7 @@ internal fun HabitsScreen(viewModel: PlannerViewModel) {
     var newName by remember { mutableStateOf("") }
     var newCategory by remember { mutableStateOf("") }
     var newIcon by remember { mutableStateOf("CheckCircle") }
+    var pendingDelete by remember { mutableStateOf<HabitEntity?>(null) }
 
     ScreenColumn(title = stringResource(R.string.habits), subtitle = "${(completion * 100).roundToInt()}% ${stringResource(R.string.completion)}") {
         PlannerCard {
@@ -117,14 +121,14 @@ internal fun HabitsScreen(viewModel: PlannerViewModel) {
                     }
                     Button(
                         onClick = { showAddForm = false; newName = ""; newCategory = "" },
-                        colors = ButtonDefaults.buttonColors(containerColor = PlannerInk)
+                        colors = ButtonDefaults.buttonColors(containerColor = plannerInk())
                     ) { Text(stringResource(R.string.back)) }
                 }
             }
         } else {
             Button(
                 onClick = { showAddForm = true },
-                colors = ButtonDefaults.buttonColors(containerColor = PlannerInk, contentColor = Color.White)
+                colors = ButtonDefaults.buttonColors(containerColor = plannerInk(), contentColor = Color.White)
             ) {
                 Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
@@ -134,16 +138,35 @@ internal fun HabitsScreen(viewModel: PlannerViewModel) {
         if (habits.isEmpty()) {
             Text(stringResource(R.string.no_habits), color = PlannerMuted, modifier = Modifier.padding(vertical = 16.dp))
         } else {
-            habits.forEach { habit ->
-                HabitCard(
-                    habit = habit,
-                    checked = habit.id in doneIds,
-                    streak = streaks[habit.id] ?: 0,
-                    onToggle = { viewModel.setHabitDone(habit.id, habit.id !in doneIds) },
-                    onDelete = { viewModel.deleteHabit(habit.id) }
-                )
-            }
+            ResponsiveGrid(
+                items = habits.map { habit ->
+                    @Composable {
+                        HabitCard(
+                            habit = habit,
+                            checked = habit.id in doneIds,
+                            streak = streaks[habit.id] ?: 0,
+                            onToggle = { viewModel.setHabitDone(habit.id, habit.id !in doneIds) },
+                            onDelete = { pendingDelete = habit }
+                        )
+                    }
+                }
+            )
         }
+    }
+    pendingDelete?.let { habit ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text(stringResource(R.string.delete_habit_title)) },
+            text = { Text(stringResource(R.string.delete_habit_message)) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.deleteHabit(habit.id); pendingDelete = null }) {
+                    Text(stringResource(R.string.delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
     }
 }
 
@@ -151,9 +174,9 @@ internal fun HabitsScreen(viewModel: PlannerViewModel) {
 private fun HabitCard(habit: HabitEntity, checked: Boolean, streak: Int, onToggle: () -> Unit, onDelete: () -> Unit) {
     Surface(
         onClick = onToggle,
-        shape = RoundedCornerShape(8.dp),
-        color = if (checked) PlannerBlack else PlannerPaper,
-        contentColor = if (checked) Color.White else PlannerInk,
+        shape = RoundedCornerShape(16.dp),
+        color = if (checked) PlannerBlack else MaterialTheme.colorScheme.surface,
+        contentColor = if (checked) Color.White else MaterialTheme.colorScheme.onSurface,
         border = BorderStroke(1.dp, if (checked) PlannerGold else MaterialTheme.colorScheme.outlineVariant)
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -185,7 +208,7 @@ private fun HabitCard(habit: HabitEntity, checked: Boolean, streak: Int, onToggl
             ) {
                 Icon(
                     Icons.Outlined.Delete,
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.delete),
                     modifier = Modifier.size(14.dp),
                     tint = if (checked) Color(0xFFE8DBC0) else PlannerMuted
                 )

@@ -79,6 +79,12 @@ class PlannerViewModel(
     val habitStreaks: StateFlow<Map<Long, Int>> = repository.observeStreaks()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
+    val allTasks: StateFlow<List<TaskEntity>> = repository.observeAllTasks()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val allHabitLogs: StateFlow<List<HabitLogEntity>> = repository.observeAllHabitLogs()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     val syncState: StateFlow<SyncUiState> = firebaseSyncManager.state
 
     init {
@@ -100,6 +106,27 @@ class PlannerViewModel(
 
     fun updateTaskDone(id: Long, isDone: Boolean) = viewModelScope.launch {
         repository.updateTaskDone(id, isDone)
+    }
+
+    fun addTask(title: String, priority: Int) = viewModelScope.launch {
+        repository.addTask(_selectedDate.value.toString(), title, priority)
+    }
+
+    fun updateTaskPriority(id: Long, priority: Int) = viewModelScope.launch {
+        repository.updateTaskPriority(id, priority)
+    }
+
+    fun deleteTask(id: Long) = viewModelScope.launch {
+        repository.deleteTask(id)
+    }
+
+    fun carryOverToTomorrow(onDone: (Int) -> Unit) = viewModelScope.launch {
+        val from = _selectedDate.value
+        onDone(repository.carryOverTasks(from.toString(), from.plusDays(1).toString()))
+    }
+
+    fun setNotePinned(id: Long, pinned: Boolean) = viewModelScope.launch {
+        repository.setNotePinned(id, pinned)
     }
 
     fun updateScheduleTitle(id: Long, title: String) = viewModelScope.launch {

@@ -7,6 +7,14 @@ import android.content.ContextWrapper
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -64,29 +72,83 @@ import java.util.Locale
 
 @Composable
 internal fun ScreenColumn(title: String, subtitle: String, content: @Composable () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Column {
-            Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = PlannerBlack)
-            Text(subtitle, color = PlannerMuted)
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    val horizontalPadding = if (widthDp >= 600) 28.dp else 16.dp
+    // Content is centered with a readable max width on tablets / landscape.
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 960.dp)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .imePadding()
+                .padding(horizontal = horizontalPadding, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Column {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            content()
+            Spacer(Modifier.height(72.dp))
         }
-        content()
-        Spacer(Modifier.height(64.dp))
     }
+}
+
+/** 1 column on phones, 2 on medium widths, up to [maxColumns] on tablets. */
+@Composable
+internal fun ResponsiveGrid(
+    items: List<@Composable () -> Unit>,
+    maxColumns: Int = 3,
+    spacing: Dp = 12.dp
+) {
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    val columns = when {
+        widthDp >= 900 -> maxColumns
+        widthDp >= 600 -> minOf(2, maxColumns)
+        else -> 1
+    }.coerceAtLeast(1)
+    Column(verticalArrangement = Arrangement.spacedBy(spacing), modifier = Modifier.fillMaxWidth()) {
+        items.chunked(columns).forEach { rowItems ->
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing), modifier = Modifier.fillMaxWidth()) {
+                rowItems.forEach { item -> Box(Modifier.weight(1f)) { item() } }
+                repeat(columns - rowItems.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun EmptyState(message: String) {
+    Box(modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp), contentAlignment = Alignment.Center) {
+        Text(
+            message,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+internal fun priorityColor(priority: Int): Color = when (priority) {
+    2 -> Color(0xFFC0564B)
+    1 -> Color(0xFFD9A441)
+    else -> Color.Transparent
 }
 
 @Composable
 internal fun PlannerCard(content: @Composable () -> Unit) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = PlannerPaper, contentColor = PlannerInk),
-        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -104,20 +166,22 @@ internal fun SectionHeader(text: String) {
         text = text,
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold,
-        color = PlannerBlack
+        color = MaterialTheme.colorScheme.onSurface
     )
 }
 
 @Composable
 internal fun MetricCard(label: String, progress: Float, value: String) {
+    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), label = "metric")
     PlannerCard {
-        Text(label, color = PlannerMuted)
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Spacer(Modifier.width(12.dp))
             LinearProgressIndicator(
-                progress = { progress.coerceIn(0f, 1f) },
+                progress = { animated },
                 color = PlannerGold,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 modifier = Modifier
                     .weight(1f)
                     .height(8.dp)
@@ -188,6 +252,12 @@ internal fun money(amount: Double): String {
         "%.2f".format(amount)
     }
 }
+
+/** Accepts both "12.5" and "12,5" (Turkish/French/Spanish keyboards). */
+internal fun parseAmount(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()
+
+internal fun weekdayLabels(): List<String> =
+    java.time.DayOfWeek.entries.map { it.getDisplayName(java.time.format.TextStyle.NARROW, Locale.getDefault()) }
 
 internal tailrec fun Context.findActivity(): AppCompatActivity? = when (this) {
     is AppCompatActivity -> this

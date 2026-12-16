@@ -1,5 +1,6 @@
 package com.selcuk.zenithplanner.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -9,6 +10,8 @@ import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "daily_plans")
@@ -24,7 +27,9 @@ data class TaskEntity(
     val date: String,
     val title: String = "",
     val isDone: Boolean = false,
-    val sortOrder: Int = 0
+    val sortOrder: Int = 0,
+    /** 0 = normal, 1 = medium, 2 = high */
+    @ColumnInfo(defaultValue = "0") val priority: Int = 0
 )
 
 @Entity(tableName = "schedule_entries", indices = [Index("date")])
@@ -141,6 +146,15 @@ interface TaskDao {
     @Query("UPDATE tasks SET isDone = :isDone WHERE id = :id")
     suspend fun updateDone(id: Long, isDone: Boolean)
 
+    @Query("UPDATE tasks SET priority = :priority WHERE id = :id")
+    suspend fun updatePriority(id: Long, priority: Int)
+
+    @Query("DELETE FROM tasks WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("SELECT * FROM tasks ORDER BY date ASC, sortOrder ASC, id ASC")
+    fun observeAllTasks(): Flow<List<TaskEntity>>
+
     @Query("SELECT DISTINCT date FROM tasks WHERE title != '' AND isDone = 0")
     fun observeActiveDates(): kotlinx.coroutines.flow.Flow<List<String>>
 
@@ -206,6 +220,12 @@ interface HabitDao {
 
     @Query("DELETE FROM habit_logs")
     suspend fun clearLogs()
+
+    @Query("DELETE FROM habit_logs WHERE habitId = :habitId")
+    suspend fun deleteLogsForHabit(habitId: Long)
+
+    @Query("SELECT * FROM habit_logs ORDER BY date ASC, habitId ASC")
+    fun observeAllLogs(): Flow<List<HabitLogEntity>>
 
     @Query("DELETE FROM habits WHERE id = :id")
     suspend fun deleteHabit(id: Long)
@@ -282,6 +302,9 @@ interface NoteDao {
     @Query("UPDATE notes SET title = :title, body = :body, updatedAt = :updatedAt WHERE id = :id")
     suspend fun update(id: Long, title: String, body: String, updatedAt: Long)
 
+    @Query("UPDATE notes SET isPinned = :pinned WHERE id = :id")
+    suspend fun setPinned(id: Long, pinned: Boolean)
+
     @Query("DELETE FROM notes WHERE id = :id")
     suspend fun delete(id: Long)
 
@@ -325,10 +348,19 @@ interface FinanceDao {
         NoteEntity::class,
         FinanceEntryEntity::class
     ],
-    version = 1,
-    exportSchema = false
+    version = 2,
+    exportSchema = true
 )
 abstract class PlannerDatabase : RoomDatabase() {
+    companion object {
+        /** v1 -> v2: adds task priority without touching existing user data. */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tasks ADD COLUMN priority INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+    }
+
     abstract fun dailyPlanDao(): DailyPlanDao
     abstract fun taskDao(): TaskDao
     abstract fun scheduleDao(): ScheduleDao

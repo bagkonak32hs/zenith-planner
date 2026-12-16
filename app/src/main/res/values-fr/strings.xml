@@ -107,4 +107,46 @@
     <!-- Seed quote -->
     <string name="seed_quote">La discipline transforme l\'intention en une vie visible.</string>
     <string name="seed_quote_author">Zenith Planner</string>
+
+    <!-- Added: statistics, tasks, theme, search -->
+    <string name="more">Plus</string>
+    <string name="stats">Statistiques</string>
+    <string name="last_7_days">7 derniers jours</string>
+    <string name="task_rate">Tâches accomplies</string>
+    <string name="habit_rate">Habitudes accomplies</string>
+    <string name="best_streak">Meilleure série</string>
+    <string name="tasks_completed_total">Tâches terminées</string>
+    <string name="previous_day">Jour précédent</string>
+    <string name="next_day">Jour suivant</string>
+    <string name="extra_tasks">Autres tâches</string>
+    <string name="add_task">Ajouter une tâche</string>
+    <string name="priority">Priorité</string>
+    <string name="priority_normal">Normale</string>
+    <string name="priority_medium">Moyenne</string>
+    <string name="priority_high">Haute</string>
+    <string name="carry_over">Reporter les tâches à demain</string>
+    <string name="carried_over">%d tâche(s) reportée(s) à demain</string>
+    <string name="delete">Supprimer</string>
+    <string name="edit">Modifier</string>
+    <string name="pin">Épingler</string>
+    <string name="unpin">Désépingler</string>
+    <string name="search">Rechercher</string>
+    <string name="no_results">Aucun résultat</string>
+    <string name="previous_month">Mois précédent</string>
+    <string name="next_month">Mois suivant</string>
+    <string name="this_month">Ce mois-ci</string>
+    <string name="by_category">Par catégorie</string>
+    <string name="export_csv">Exporter en CSV</string>
+    <string name="appearance">Apparence</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="no_data_yet">Pas encore assez de données</string>
+    <string name="cancel">Annuler</string>
+    <string name="delete_habit_title">Supprimer l\'habitude ?</string>
+    <string name="delete_habit_message">Cette habitude et son historique seront supprimés.</string>
+    <string name="quick_add">Ajout rapide</string>
+    <string name="all_months">Tous les mois</string>
+    <string name="completed_tasks_label">Terminées</string>
+
 </resources>

@@ -242,7 +242,8 @@ class FirebaseSyncManager(
                     "date" to task.date,
                     "title" to task.title,
                     "isDone" to task.isDone,
-                    "sortOrder" to task.sortOrder
+                    "sortOrder" to task.sortOrder,
+                    "priority" to task.priority
                 )
             },
             "schedule" to database.scheduleDao().getAllSchedule().map { entry ->
@@ -309,7 +310,8 @@ class FirebaseSyncManager(
                 date = task["date"].asString(),
                 title = task["title"].asString(),
                 isDone = task["isDone"].asBoolean(),
-                sortOrder = task["sortOrder"].asInt()
+                sortOrder = task["sortOrder"].asInt(),
+                priority = task["priority"].asInt()
             )
         }.filter { it.date.isNotBlank() }
 

@@ -125,4 +125,46 @@
     <!-- Seed quote -->
     <string name="seed_quote">Disiplin, niyeti görünür bir hayata dönüştürür.</string>
     <string name="seed_quote_author">Zenith Planner</string>
+
+    <!-- Added: statistics, tasks, theme, search -->
+    <string name="more">Daha fazla</string>
+    <string name="stats">İstatistikler</string>
+    <string name="last_7_days">Son 7 gün</string>
+    <string name="task_rate">Görev tamamlama</string>
+    <string name="habit_rate">Alışkanlık tamamlama</string>
+    <string name="best_streak">En iyi seri</string>
+    <string name="tasks_completed_total">Tamamlanan görevler</string>
+    <string name="previous_day">Önceki gün</string>
+    <string name="next_day">Sonraki gün</string>
+    <string name="extra_tasks">Diğer görevler</string>
+    <string name="add_task">Görev ekle</string>
+    <string name="priority">Öncelik</string>
+    <string name="priority_normal">Normal</string>
+    <string name="priority_medium">Orta</string>
+    <string name="priority_high">Yüksek</string>
+    <string name="carry_over">Bitmeyenleri yarına taşı</string>
+    <string name="carried_over">%d görev yarına taşındı</string>
+    <string name="delete">Sil</string>
+    <string name="edit">Düzenle</string>
+    <string name="pin">Sabitle</string>
+    <string name="unpin">Sabitlemeyi kaldır</string>
+    <string name="search">Ara</string>
+    <string name="no_results">Sonuç yok</string>
+    <string name="previous_month">Önceki ay</string>
+    <string name="next_month">Sonraki ay</string>
+    <string name="this_month">Bu ay</string>
+    <string name="by_category">Kategoriye göre</string>
+    <string name="export_csv">CSV olarak dışa aktar</string>
+    <string name="appearance">Görünüm</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="no_data_yet">Henüz yeterli veri yok</string>
+    <string name="cancel">İptal</string>
+    <string name="delete_habit_title">Alışkanlık silinsin mi?</string>
+    <string name="delete_habit_message">Bu alışkanlık ve geçmişi silinecek.</string>
+    <string name="quick_add">Hızlı ekle</string>
+    <string name="all_months">Tüm aylar</string>
+    <string name="completed_tasks_label">Tamamlanan</string>
+
 </resources>

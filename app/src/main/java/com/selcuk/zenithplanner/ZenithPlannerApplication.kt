@@ -10,6 +10,7 @@ import com.selcuk.zenithplanner.sync.FirebaseSyncManager
 class ZenithPlannerApplication : Application() {
     val database: PlannerDatabase by lazy {
         Room.databaseBuilder(this, PlannerDatabase::class.java, "zenith_planner.db")
+            .addMigrations(PlannerDatabase.MIGRATION_1_2)
             .fallbackToDestructiveMigration(true)
             .build()
     }

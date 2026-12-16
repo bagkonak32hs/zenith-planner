@@ -41,6 +41,7 @@ import com.selcuk.zenithplanner.ui.theme.PlannerBlack
 import com.selcuk.zenithplanner.ui.theme.PlannerGold
 import com.selcuk.zenithplanner.ui.theme.PlannerInk
 import com.selcuk.zenithplanner.ui.theme.PlannerMuted
+import com.selcuk.zenithplanner.ui.theme.plannerInk
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -60,15 +61,13 @@ internal fun DashboardScreen(viewModel: PlannerViewModel, onNavigate: (PlannerDe
 
     ScreenColumn(title = stringResource(R.string.dashboard), subtitle = selectedDate.longLabel()) {
         HeroPanel(quote = quote, selectedDate = selectedDate)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            MetricCard(stringResource(R.string.top_three_tasks), taskProgress, "${(taskProgress * 100).roundToInt()}%")
-            MetricCard(stringResource(R.string.habits_today), habitProgress, "${(habitProgress * 100).roundToInt()}%")
-            MetricCard(stringResource(R.string.goals), goals.map { it.progress }.averageOrZero(), "${goals.size}")
-        }
+        ResponsiveGrid(
+            items = listOf<@Composable () -> Unit>(
+                @Composable { MetricCard(stringResource(R.string.top_three_tasks), taskProgress, "${(taskProgress * 100).roundToInt()}%") },
+                @Composable { MetricCard(stringResource(R.string.habits_today), habitProgress, "${(habitProgress * 100).roundToInt()}%") },
+                @Composable { MetricCard(stringResource(R.string.goals), goals.map { it.progress }.averageOrZero(), "${goals.size}") }
+            )
+        )
         SectionHeader(stringResource(R.string.premium_focus))
         PlannerCard {
             tasks.take(3).forEach { task ->
@@ -92,6 +91,7 @@ internal fun DashboardScreen(viewModel: PlannerViewModel, onNavigate: (PlannerDe
             DashboardButton(R.string.motivation, PlannerDestination.Motivation, onNavigate)
             DashboardButton(R.string.notes, PlannerDestination.Notes, onNavigate)
             DashboardButton(R.string.finance, PlannerDestination.Finance, onNavigate)
+            DashboardButton(R.string.stats, PlannerDestination.Stats, onNavigate)
             DashboardButton(R.string.settings, PlannerDestination.Settings, onNavigate)
         }
     }
@@ -101,7 +101,7 @@ internal fun DashboardScreen(viewModel: PlannerViewModel, onNavigate: (PlannerDe
 private fun HeroPanel(quote: QuoteEntity?, selectedDate: LocalDate) {
     Card(
         colors = CardDefaults.cardColors(containerColor = PlannerBlack, contentColor = Color.White),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(20.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -120,8 +120,8 @@ private fun HeroPanel(quote: QuoteEntity?, selectedDate: LocalDate) {
 private fun DashboardButton(@StringRes label: Int, destination: PlannerDestination, onNavigate: (PlannerDestination) -> Unit) {
     Button(
         onClick = { onNavigate(destination) },
-        shape = RoundedCornerShape(8.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = PlannerInk, contentColor = Color.White)
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = plannerInk(), contentColor = Color.White)
     ) {
         Icon(destination.icon, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))

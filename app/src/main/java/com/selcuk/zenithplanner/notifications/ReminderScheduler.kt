@@ -30,10 +30,11 @@ object ReminderScheduler {
     fun schedule(context: Context, hour: Int, minute: Int) {
         ensureChannel(context)
         ReminderPreferences.save(context, enabled = true, hour = hour, minute = minute)
-        context.getSystemService(AlarmManager::class.java).setRepeating(
+        // One-shot, Doze-friendly alarm; the receiver re-arms the next day. This replaces setRepeating,
+        // which is inexact and can drift/skip on Android 12+.
+        context.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
             nextTrigger(hour, minute),
-            AlarmManager.INTERVAL_DAY,
             pendingIntent(context)
         )
     }

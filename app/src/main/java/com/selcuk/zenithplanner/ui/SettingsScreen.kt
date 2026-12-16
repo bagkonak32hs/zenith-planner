@@ -51,7 +51,9 @@ import com.selcuk.zenithplanner.notifications.ReminderScheduler
 import com.selcuk.zenithplanner.ui.theme.PlannerBlack
 import com.selcuk.zenithplanner.ui.theme.PlannerGold
 import com.selcuk.zenithplanner.ui.theme.PlannerInk
+import com.selcuk.zenithplanner.ui.theme.plannerInk
 import com.selcuk.zenithplanner.ui.theme.PlannerMuted
+import com.selcuk.zenithplanner.ui.theme.ThemeSettings
 
 @Composable
 internal fun SettingsScreen(viewModel: PlannerViewModel, onUpgrade: () -> Unit) {
@@ -113,6 +115,22 @@ internal fun SettingsScreen(viewModel: PlannerViewModel, onUpgrade: () -> Unit) 
             }
         }
         PlannerCard {
+            SectionHeader(stringResource(R.string.appearance))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    ThemeSettings.SYSTEM to R.string.theme_system,
+                    ThemeSettings.LIGHT to R.string.theme_light,
+                    ThemeSettings.DARK to R.string.theme_dark
+                ).forEach { (mode, label) ->
+                    FilterChip(
+                        selected = ThemeSettings.mode == mode,
+                        onClick = { ThemeSettings.save(context, mode) },
+                        label = { Text(stringResource(label)) }
+                    )
+                }
+            }
+        }
+        PlannerCard {
             SectionHeader(stringResource(R.string.language))
             LanguageChip(label = stringResource(R.string.language_system), tag = "", currentTag = currentTag) { currentTag = it }
             LanguageChip(label = stringResource(R.string.language_english), tag = "en", currentTag = currentTag) { currentTag = it }
@@ -154,7 +172,7 @@ internal fun SettingsScreen(viewModel: PlannerViewModel, onUpgrade: () -> Unit) 
                     }
                 },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (reminder.enabled) MaterialTheme.colorScheme.tertiary else PlannerInk,
+                    containerColor = if (reminder.enabled) MaterialTheme.colorScheme.tertiary else plannerInk(),
                     contentColor = Color.White
                 )
             ) {
@@ -192,7 +210,7 @@ internal fun SettingsScreen(viewModel: PlannerViewModel, onUpgrade: () -> Unit) 
                     Button(
                         enabled = !syncState.isBusy && syncState.isSignedIn,
                         onClick = viewModel::syncNow,
-                        colors = ButtonDefaults.buttonColors(containerColor = PlannerInk, contentColor = Color.White)
+                        colors = ButtonDefaults.buttonColors(containerColor = plannerInk(), contentColor = Color.White)
                     ) {
                         Text(stringResource(R.string.sync_now))
                     }

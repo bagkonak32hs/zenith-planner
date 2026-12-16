@@ -37,6 +37,7 @@ import com.selcuk.zenithplanner.R
 import com.selcuk.zenithplanner.ui.theme.PlannerBlack
 import com.selcuk.zenithplanner.ui.theme.PlannerGold
 import com.selcuk.zenithplanner.ui.theme.PlannerInk
+import com.selcuk.zenithplanner.ui.theme.plannerInk
 
 @Composable
 internal fun ProUpgradeScreen(viewModel: PlannerViewModel, onBack: () -> Unit) {
@@ -107,7 +108,7 @@ internal fun ProUpgradeScreen(viewModel: PlannerViewModel, onBack: () -> Unit) {
             onClick = onBack,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(8.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = PlannerInk, contentColor = Color.White)
+            colors = ButtonDefaults.buttonColors(containerColor = plannerInk(), contentColor = Color.White)
         ) {
             Text(stringResource(R.string.back))
         }

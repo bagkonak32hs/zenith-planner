@@ -44,6 +44,7 @@ import com.selcuk.zenithplanner.data.GoalEntity
 import com.selcuk.zenithplanner.subscription.FREE_GOALS_LIMIT
 import com.selcuk.zenithplanner.ui.theme.PlannerGold
 import com.selcuk.zenithplanner.ui.theme.PlannerInk
+import com.selcuk.zenithplanner.ui.theme.plannerInk
 import com.selcuk.zenithplanner.ui.theme.PlannerMuted
 import kotlin.math.roundToInt
 
@@ -101,14 +102,14 @@ internal fun GoalsScreen(viewModel: PlannerViewModel, onUpgrade: () -> Unit) {
                     }) { Text(stringResource(R.string.add)) }
                     Button(
                         onClick = { showAddForm = false; newTitle = ""; newCategory = "" },
-                        colors = ButtonDefaults.buttonColors(containerColor = PlannerInk)
+                        colors = ButtonDefaults.buttonColors(containerColor = plannerInk())
                     ) { Text(stringResource(R.string.back)) }
                 }
             }
         } else {
             Button(
                 onClick = { showAddForm = true },
-                colors = ButtonDefaults.buttonColors(containerColor = PlannerInk, contentColor = androidx.compose.ui.graphics.Color.White)
+                colors = ButtonDefaults.buttonColors(containerColor = plannerInk(), contentColor = androidx.compose.ui.graphics.Color.White)
             ) {
                 Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))

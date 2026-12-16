@@ -43,6 +43,7 @@ import com.selcuk.zenithplanner.R
 import com.selcuk.zenithplanner.ui.theme.PlannerBlack
 import com.selcuk.zenithplanner.ui.theme.PlannerGold
 import com.selcuk.zenithplanner.ui.theme.PlannerInk
+import com.selcuk.zenithplanner.ui.theme.plannerInk
 import com.selcuk.zenithplanner.ui.theme.PlannerMuted
 
 @Composable
@@ -119,7 +120,7 @@ internal fun MotivationScreen(viewModel: PlannerViewModel) {
         if (featuredQuote != null) {
             Button(
                 onClick = { viewModel.deleteQuote(featuredQuote.id) },
-                colors = ButtonDefaults.buttonColors(containerColor = PlannerInk, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = plannerInk(), contentColor = Color.White),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
